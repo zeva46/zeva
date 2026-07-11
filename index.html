@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zeva - GenZ Customer Automation & Scheduling</title>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- ==================================================== -->
+  <!-- 1. AUTHENTICATION SECTION (LOGIN / SIGNUP) -->
+  <!-- ==================================================== -->
+  <section id="auth-section" class="auth-wrapper">
+    
+    <!-- Floating Language Select at top-left -->
+    <div class="auth-lang-selector" style="position: absolute; top: 20px; left: 20px; z-index: 1000; display: flex; align-items: center; gap: 8px;">
+      <i class="fas fa-globe" style="color: var(--text-secondary); font-size: 14px;"></i>
+      <select id="auth-lang-select" class="input-ctrl" onchange="applyTranslations(this.value)" style="padding: 6px 10px; font-size: 12px; width: 150px; border-radius: 8px; background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary); cursor: pointer;">
+        <option value="en">English (US)</option>
+        <option value="hi">Hindi (हिन्दी)</option>
+        <option value="gu">Gujarati (ગુજરાતી)</option>
+        <option value="es">Spanish (Español)</option>
+        <option value="fr">French (Français)</option>
+        <option value="ar">Arabic (العربية)</option>
+        <option value="de">German (Deutsch)</option>
+      </select>
+    </div>
+
+    <div class="auth-split-left">
+      <div style="font-size: 52px; margin-bottom: 24px; color: var(--accent-gold);">⚡</div>
+      <h1 class="outfit-font" style="font-size: 48px; line-height: 1.1; margin-bottom: 16px;">
+        Level up your <br><span class="text-gradient-purple" data-i18n="tagline_gradient">client connections</span>.
+      </h1>
+      <p style="color: var(--text-secondary); max-width: 480px; line-height: 1.6; font-size: 16px;" data-i18n="tagline_desc">
+        Automate birthday wishes, scheduling sequences, purchase triggers, and remarks. A classy dashboard designed for the next generation of business owners.
+      </p>
+    </div>
+    
+    <div class="auth-split-right">
+      <!-- Login Card -->
+      <div id="login-card" class="auth-card">
+        <div class="auth-brand">
+          <svg class="logo-thunder" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 9h-6l2.5-7.5L5 13h6l-2.5 7.5L19 9z"/>
+          </svg>
+          <span>Zeva</span>
+        </div>
+        <h2 class="outfit-font" style="font-size: 24px; margin-bottom: 8px;" data-i18n="welcome">Welcome back, boss.</h2>
+        <p class="auth-subtitle" data-i18n="login_subtitle">Sign in to your automation hub.</p>
+        
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email" data-i18n="email_or_phone_label">Registered Email or Phone *</label>
+            <input type="text" id="login-email" class="input-ctrl" placeholder="boss@zeva.app or +9199..." required autocomplete="username" data-i18n-placeholder="email_or_phone_placeholder">
+          </div>
+          <div class="form-group" style="margin-top: 12px;">
+            <div class="flex-between">
+              <label for="login-password" data-i18n="password_label">Password *</label>
+              <a href="#" class="forgot-link" onclick="showForgotPasswordCard()" data-i18n="forgot">Forgot Password?</a>
+            </div>
+            <div style="position: relative;">
+              <input type="password" id="login-password" class="input-ctrl" placeholder="••••••••" required autocomplete="current-password" data-i18n-placeholder="password_placeholder">
+              <span class="password-eye" onclick="togglePasswordVisibility('login-password', this)">
+                <i class="fas fa-eye"></i>
+              </span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;">
+            <span data-i18n="signin_btn">Sign In</span> <i class="fas fa-sign-in-alt"></i>
+          </button>
+        </form>
+        <p style="margin-top: 24px; text-align: center; font-size: 13px; color: var(--text-secondary);">
+          <span data-i18n="no_account">New to Zeva?</span> <a href="#" onclick="showSignupCard()" style="color: var(--accent-purple); font-weight: 600; text-decoration: none;" data-i18n="join">Join the flow.</a>
+        </p>
+      </div>
+
+      <!-- Signup Card -->
+      <div id="signup-card" class="auth-card hide">
+        <div class="auth-brand">
+          <svg class="logo-thunder" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 9h-6l2.5-7.5L5 13h6l-2.5 7.5L19 9z"/>
+          </svg>
+          <span>Zeva</span>
+        </div>
+        <h2 class="outfit-font" style="font-size: 24px; margin-bottom: 8px;" data-i18n="join">Join the flow.</h2>
+        <p class="auth-subtitle" data-i18n="signup_subtitle">Start automating your business campaigns.</p>
+        
+        <form onsubmit="handleSignup(event)">
+          <div class="form-group">
+            <label for="signup-name" data-i18n="full_name_label">Full Name *</label>
+            <input type="text" id="signup-name" class="input-ctrl" placeholder="e.g. Ritu Shah" required data-i18n-placeholder="full_name_placeholder">
+          </div>
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="signup-email" data-i18n="email_label">Email Address *</label>
+            <input type="email" id="signup-email" class="input-ctrl" placeholder="ritu@zeva.app" required oninput="validateEmailInputRealtime(this.value, 'signup-email-err')" data-i18n-placeholder="email_placeholder">
+            <div id="signup-email-err" style="color: var(--danger); font-size: 11px; margin-top: 4px; display: none;"></div>
+          </div>
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="signup-phone" data-i18n="phone_number_label">Phone Number *</label>
+            <div style="display: flex; gap: 8px;">
+              <select id="signup-phone-country" style="width: 120px;" onchange="validatePhoneInputRealtime(document.getElementById('signup-phone').value, this.value, 'signup-phone-err')">
+                <!-- Populated via JS -->
+              </select>
+              <input type="tel" id="signup-phone" class="input-ctrl" placeholder="9876543210" required oninput="validatePhoneInputRealtime(this.value, document.getElementById('signup-phone-country').value, 'signup-phone-err')" data-i18n-placeholder="phone_placeholder">
+            </div>
+            <div id="signup-phone-err" style="color: var(--danger); font-size: 11px; margin-top: 4px; display: none;"></div>
+          </div>
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="signup-password" data-i18n="choose_password_label">Choose Password *</label>
+            <div style="position: relative;">
+              <input type="password" id="signup-password" class="input-ctrl" placeholder="••••••••" required oninput="checkPasswordStrength(this, 'signup-pass-err')" autocomplete="new-password" data-i18n-placeholder="password_placeholder">
+              <span class="password-eye" onclick="togglePasswordVisibility('signup-password', this)">
+                <i class="fas fa-eye"></i>
+              </span>
+            </div>
+            <div id="signup-pass-err" style="color: var(--danger); font-size: 11px; margin-top: 4px; display: none;" data-i18n="password_strength_err">⚠️ Must be 8+ chars with uppercase, lowercase, digit & symbol.</div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;">
+            <span data-i18n="get_started_btn">Get Started</span> <i class="fas fa-bolt"></i>
+          </button>
+        </form>
+        <p style="margin-top: 24px; text-align: center; font-size: 13px; color: var(--text-secondary);">
+          <span data-i18n="already_member">Already have an account?</span> <a href="#" onclick="showLoginCard()" style="color: var(--accent-purple); font-weight: 600; text-decoration: none;" data-i18n="login">Sign in</a>
+        </p>
+      </div>
+
+      <!-- Forgot Password Card -->
+      <div id="forgot-card" class="auth-card hide">
+        <div class="auth-brand">
+          <svg class="logo-thunder" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 9h-6l2.5-7.5L5 13h6l-2.5 7.5L19 9z"/>
+          </svg>
+          <span>Zeva</span>
+        </div>
+        <h2 class="outfit-font" style="font-size: 24px; margin-bottom: 8px;" data-i18n="forgot_title">Recover Account.</h2>
+        <p class="auth-subtitle" data-i18n="forgot_subtitle">Find your credentials in seconds.</p>
+        
+        <form onsubmit="handleForgotPassword(event)">
+          <div class="form-group">
+            <label for="forgot-identifier" data-i18n="forgot_input_label">Registered Email or Phone Number</label>
+            <input type="text" id="forgot-identifier" class="input-ctrl" placeholder="Enter email or phone number" required autocomplete="username" data-i18n-placeholder="forgot_input_placeholder">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;">
+            <span data-i18n="verify_identity">Verify Identity</span> <i class="fas fa-key"></i>
+          </button>
+        </form>
+        <p style="margin-top: 24px; text-align: center; font-size: 13px; color: var(--text-secondary);">
+          <span data-i18n="remember_password">Remember your password?</span> <a href="#" onclick="showLoginCard()" style="color: var(--accent-purple); font-weight: 600; text-decoration: none;" data-i18n="login">Sign in</a>
+        </p>
+      </div>
+
+      <!-- OTP Verification Card -->
+      <div id="otp-card" class="auth-card hide">
+        <div class="auth-brand">
+          <svg class="logo-thunder" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 9h-6l2.5-7.5L5 13h6l-2.5 7.5L19 9z"/>
+          </svg>
+          <span>Zeva</span>
+        </div>
+        <h2 class="outfit-font" style="font-size: 24px; margin-bottom: 8px;" data-i18n="otp_verify_title">OTP Verification</h2>
+        <p class="auth-subtitle" id="otp-subtitle" data-i18n="otp_verify_subtitle">We have simulated a 4-digit code. Enter it below to proceed.</p>
+        
+        <form onsubmit="handleVerifyOTP(event)">
+          <div class="form-group">
+            <label for="otp-input" data-i18n="otp_input_label">4-Digit Verification Code *</label>
+            <input type="text" id="otp-input" class="input-ctrl" placeholder="e.g. 1234" required maxlength="4" style="letter-spacing: 8px; text-align: center; font-size: 20px; font-weight: 700;">
+            <div id="otp-err-msg" style="color: var(--danger); font-size: 11px; margin-top: 4px; display: none;" data-i18n="otp_error_msg">⚠️ Incorrect OTP code. Try again.</div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;">
+            <span data-i18n="confirm_verify">Confirm Verification</span> <i class="fas fa-check-circle"></i>
+          </button>
+        </form>
+        <p style="margin-top: 24px; text-align: center; font-size: 13px; color: var(--text-secondary);">
+          <span data-i18n="otp_no_code">Didn't receive code?</span> <a href="#" onclick="resendMockOTP()" style="color: var(--accent-purple); font-weight: 600; text-decoration: none;" data-i18n="otp_resend">Resend OTP</a>
+        </p>
+      </div>
+
+      <!-- Reset Password Card -->
+      <div id="reset-card" class="auth-card hide">
+        <div class="auth-brand">
+          <svg class="logo-thunder" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 9h-6l2.5-7.5L5 13h6l-2.5 7.5L19 9z"/>
+          </svg>
+          <span>Zeva</span>
+        </div>
+        <h2 class="outfit-font" style="font-size: 24px; margin-bottom: 8px;" data-i18n="update_password">Update Password</h2>
+        <p class="auth-subtitle" id="reset-subtitle">Set your new credential access password.</p>
+        
+        <form onsubmit="handleResetPassword(event)">
+          <input type="hidden" id="reset-user-email">
+          <div class="form-group">
+            <label for="reset-new-password" data-i18n="choose_password_label">New Password *</label>
+            <div style="position: relative;">
+              <input type="password" id="reset-new-password" class="input-ctrl" placeholder="••••••••" required oninput="checkPasswordStrength(this, 'reset-pass-err')">
+              <span class="password-eye" onclick="togglePasswordVisibility('reset-new-password', this)">
+                <i class="fas fa-eye"></i>
+              </span>
+            </div>
+            <div id="reset-pass-err" style="color: var(--danger); font-size: 11px; margin-top: 4px; display: none;" data-i18n="password_strength_err">⚠️ Must be 8+ chars with uppercase, lowercase, digit & symbol.</div>
+          </div>
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="reset-confirm-password" data-i18n="confirm_password_label">Confirm New Password *</label>
+            <div style="position: relative;">
+              <input type="password" id="reset-confirm-password" class="input-ctrl" placeholder="••••••••" required>
+              <span class="password-eye" onclick="togglePasswordVisibility('reset-confirm-password', this)">
+                <i class="fas fa-eye"></i>
+              </span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;">
+            <span data-i18n="update_password">Update Password</span> <i class="fas fa-lock"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== -->
+  <!-- 2. MAIN APPLICATION WORKSPACE -->
+  <!-- ==================================================== -->
+  <section id="app-container" class="hide">
+    
+    <!-- Sidebar Navigation -->
+    <aside>
+      <div>
+        <div class="logo-container">
+          <svg class="logo-thunder" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 9h-6l2.5-7.5L5 13h6l-2.5 7.5L19 9z"/>
+          </svg>
+          <span class="logo-text">Zeva</span>
+        </div>
+        
+        <!-- Trial Status Banner -->
+        <div id="sidebar-trial-banner" class="trial-banner hide" onclick="showLockedScreen('Zeva Pro Upgrade', 'Unlock unlimited automation scheduling and multiple communication pipelines.', true)">
+          <!-- Dynamic Trial Days Injector -->
+        </div>
+
+        <ul class="menu-list" style="margin-top: 30px;">
+          <li class="menu-item active" data-tab="dashboard">
+            <i class="fas fa-chart-line"></i> <span data-i18n="dashboard">Dashboard</span>
+          </li>
+          <li class="menu-item" data-tab="clients">
+            <i class="fas fa-users"></i> <span data-i18n="clients">Client Directory</span>
+          </li>
+          <li class="menu-item" data-tab="flows">
+            <i class="fas fa-project-diagram"></i> <span data-i18n="automations">Automations</span>
+          </li>
+          <li class="menu-item" data-tab="calendar">
+            <i class="fas fa-calendar-alt"></i> <span data-i18n="calendar">Scheduler Calendar</span>
+          </li>
+          <li class="menu-item" data-tab="visits">
+            <i class="fas fa-history"></i> <span data-i18n="visits">Customer Visits</span>
+          </li>
+          <li class="menu-item hide" id="sidebar-admin-tab" data-tab="admin">
+            <i class="fas fa-user-shield"></i> <span data-i18n="admin">Owner Access</span>
+          </li>
+          <li class="menu-item" onclick="openSettingsModal()" style="border-top: 1px dashed var(--border-color); margin-top: 10px; padding-top: 14px;">
+            <i class="fas fa-cog"></i> <span data-i18n="settings">Settings</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-avatar" id="user-avatar-letters">US</div>
+          <div>
+            <div id="user-badge-name" style="font-weight: 600;">Demo User</div>
+            <div style="font-size: 11px; color: var(--text-muted);" data-i18n="active_workspace">Active workspace</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="logout()" style="width: 100%; justify-content: center; padding: 8px;">
+          <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span>
+        </button>
+
+        <!-- ritu edit this: OWNER BRANDING DETAILS -->
+        <div class="sidebar-branding-footer" style="padding: 12px; font-size: 11px; text-align: center; border-top: 1px dashed var(--border-color); color: var(--text-muted); margin-top: 10px;">
+          Powered by <b>ZEVA ⚡</b> by <i>Ritu Upadhyay Shah</i> <br>
+          (Contact: ritu@zeva.app | +919988776655)
+        </div>
+        <!-- /ritu edit this -->
+      </div>
+    </aside>
+
+    <!-- Main View Workspace -->
+    <main>
+      
+      <!-- Top header bar -->
+      <header>
+        <div id="workspace-title-display" class="page-title outfit-font" data-i18n="workspace_overview">Workspace Overview</div>
+        
+        <!-- Live System Date simulator banner -->
+        <div class="flex-align" style="gap: 16px;">
+          <!-- Marquee warning banner slot -->
+          <div id="global-warning-marquee" style="color: var(--accent-gold); font-size: 12px; font-weight: 600; display: none; padding: 4px 10px; background: rgba(251, 191, 36, 0.1); border: 1px solid var(--accent-gold-glow); border-radius: 6px;"></div>
+          
+          <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;">
+            📅 <span data-i18n="system_date">System Date</span>: <span style="color: var(--accent-cyan)">July 8, 2026</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Panel: Dashboard Overview -->
+      <div id="dashboard-panel" class="tab-panel">
+        
+        <!-- Welcome banner -->
+        <div class="glass-card" style="margin-bottom: 24px; padding: 24px; position: relative; overflow: hidden;">
+          <div style="position: absolute; right: 20px; top: 10px; font-size: 120px; opacity: 0.03; pointer-events: none;"><i class="fas fa-bolt"></i></div>
+          <h2 class="outfit-font" style="font-size: 26px; margin-bottom: 6px;" data-i18n="welcome_boss">Welcome back, boss.</h2>
+          <p style="color: var(--text-secondary); max-width: 600px; font-size: 14px;" data-i18n="dashboard_desc">
+            All systems are functioning in operational green status. Below are real-time simulation dispatches and quick stats updates.
+          </p>
+        </div>
+
+        <!-- Quick metrics grids -->
+        <div class="stats-grid">
+          <div class="stat-card" onclick="switchTab('clients')">
+            <div class="stat-label" data-i18n="stat_clients_label">Client Directory</div>
+            <div class="stat-value" id="stat-total-clients">0</div>
+            <div class="stat-meta" data-i18n="stat_clients_meta">Active clients profile list</div>
+          </div>
+          <div class="stat-card" onclick="switchTab('flows')">
+            <div class="stat-label" data-i18n="stat_birthday_label">Active Wishes</div>
+            <div class="stat-value" id="stat-active-wishes">0</div>
+            <div class="stat-meta" data-i18n="stat_birthday_meta">Client campaign dates set</div>
+          </div>
+          <div class="stat-card" onclick="switchTab('visits')">
+            <div class="stat-label" data-i18n="stat_visits_label">Total Visits</div>
+            <div class="stat-value" id="stat-visits">0</div>
+            <div class="stat-meta" data-i18n="stat_visits_meta">Visits greetings sent</div>
+          </div>
+          <div class="stat-card" onclick="switchTab('calendar')">
+            <div class="stat-label" data-i18n="stat_scheduled_label">Scheduled Runs</div>
+            <div class="stat-value" id="stat-scheduled-messages">0</div>
+            <div class="stat-meta" data-i18n="stat_scheduled_meta">Automations set to delay</div>
+          </div>
+        </div>
+
+        <!-- Activity Logger console -->
+        <div class="glass-card" style="margin-top: 24px;">
+          <div class="flex-between" style="margin-bottom: 16px;">
+            <h3 class="outfit-font" data-i18n="activity_logs_title">⚡ Zeva Automation Terminal Activity Logs</h3>
+            <span class="badge badge-whatsapp" data-i18n="operational_badge">SYSTEM OPERATIONAL</span>
+          </div>
+          <div class="terminal-log" id="dashboard-terminal">
+            <!-- Dispatched logs show here -->
+          </div>
+        </div>
+
+        <!-- Delivery channels statuses -->
+        <div class="glass-card" style="margin-top: 24px;">
+          <h3 class="outfit-font" style="margin-bottom: 20px;" data-i18n="channels_status_title">🔌 Connected Communication Pipelines</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            
+            <div style="background-color: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px;">
+              <div class="flex-between">
+                <div class="flex-align">
+                  <i class="fab fa-whatsapp" style="color: #25d366; font-size: 22px;"></i>
+                  <div>
+                    <div style="font-size: 13px; font-weight: 600;">WhatsApp Personal</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">Standard App Hook (Free)</div>
+                  </div>
+                </div>
+                <span class="badge badge-whatsapp">READY</span>
+              </div>
+            </div>
+
+            <div style="background-color: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px;">
+              <div class="flex-between">
+                <div class="flex-align">
+                  <i class="fab fa-whatsapp-square" style="color: #075e54; font-size: 22px;"></i>
+                  <div>
+                    <div style="font-size: 13px; font-weight: 600;">WhatsApp Business</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">Official Cloud API Wrapper</div>
+                  </div>
+                </div>
+                <span class="badge badge-whatsapp-biz">READY</span>
+              </div>
+            </div>
+
+            <div style="background-color: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px;">
+              <div class="flex-between">
+                <div class="flex-align">
+                  <i class="fas fa-comment-alt" style="color: #9d4edd; font-size: 22px;"></i>
+                  <div>
+                    <div style="font-size: 13px; font-weight: 600;">Normal SMS</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">Telco SMS Routing</div>
+                  </div>
+                </div>
+                <span class="badge badge-sms">READY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Client Directory -->
+      <div id="clients-panel" class="tab-panel content-area hide">
+        <div class="glass-card">
+          <div class="flex-between" style="margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+            <h3 class="outfit-font" data-i18n="clients">👥 Client Directory</h3>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <input type="text" id="client-search" class="input-ctrl" placeholder="Search by name, phone, address or remarks..." style="max-width: 300px; padding: 8px 16px;" data-i18n-placeholder="search_placeholder">
+              <button class="btn btn-primary" onclick="openAddClientModal()"><i class="fas fa-user-plus"></i> <span data-i18n="add_profile_btn">Add Profile</span></button>
+            </div>
+          </div>
+          
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="col_name">Client Name</th>
+                  <th data-i18n="col_phone">Phone Number</th>
+                  <th data-i18n="col_birthday">Birthday</th>
+                  <th data-i18n="col_anniversary">Anniversary</th>
+                  <th data-i18n="col_purchase">Date of Purchase</th>
+                  <th data-i18n="col_address">Address</th>
+                  <th data-i18n="col_frequency">Follow-up Frequency</th>
+                  <th data-i18n="col_remarks">Remarks</th>
+                  <th data-i18n="col_actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="clients-table-body">
+                <!-- Dynamically generated rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Automations (Flows) -->
+      <div id="flows-panel" class="tab-panel content-area hide">
+        <div class="glass-card">
+          <h3 class="outfit-font" style="margin-bottom: 8px;" data-i18n="flows_panel_title">🚀 Zapier/Pabbly Style Automation Workflows</h3>
+          <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 30px;" data-i18n="flows_panel_desc">
+            Click on any workflow card to customize timing thresholds, delivery channels, and message templates.
+          </p>
+
+          <div class="workflow-section">
+            
+            <!-- Workflow Row 1: Birthday Campaigns -->
+            <div class="workflow-card" id="flow-bday-card">
+              <div class="workflow-card-header" onclick="toggleWorkflowCard('flow-bday-card')">
+                <div class="flex-align">
+                  <div class="flow-step-icon" style="color: var(--accent-purple); border: 1px solid var(--accent-purple); box-shadow: 0 0 10px var(--accent-purple-glow);"><i class="fas fa-birthday-cake"></i></div>
+                  <div>
+                    <div style="font-weight: 700; font-size: 15px;" data-i18n="bday_campaigns_title">Birthday Campaigns</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);" data-i18n="bday_campaigns_desc">Manage automated greeting wishes for client birthdays.</div>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                  <span class="badge badge-whatsapp" id="bday-flow-badge-status" data-i18n="active">Active</span>
+                  <div class="collapse-icon"><i class="fas fa-chevron-down"></i></div>
+                </div>
+              </div>
+              <div class="workflow-card-body">
+                <form onsubmit="saveWorkflow(event, 'birthday')">
+                  <div class="flex-between" style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                    <span style="font-size: 14px; font-weight: 600; color: var(--text-primary);" data-i18n="enable_bday_label">Enable Birthday Campaigns</span>
+                    <label class="switch">
+                      <input type="checkbox" id="flow-bday-active" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="flow-bday-channel" data-i18n="delivery_channel_label">Delivery Channel</label>
+                      <select id="flow-bday-channel">
+                        <option value="WhatsApp Personal">WhatsApp Personal</option>
+                        <option value="WhatsApp Business">WhatsApp Business</option>
+                        <option value="SMS">Normal Carrier SMS</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Prior to Birthday Campaign -->
+                  <div class="smart-campaign-box" style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+                    <label class="flex-align" style="font-weight: 600; cursor: pointer; gap: 8px;">
+                      <input type="checkbox" id="flow-bday-prior-enable" onchange="toggleSmartTemplateDisplay('flow-bday-prior-container', this.checked)">
+                      <span data-i18n="send_prior_bday">Send Prior to Birthday</span>
+                    </label>
+                    
+                    <div id="flow-bday-prior-container" style="margin-top: 12px; display: none;">
+                      <div class="form-group">
+                        <label for="flow-bday-prior-days" data-i18n="days_prior_label">Days Prior</label>
+                        <select id="flow-bday-prior-days" class="input-ctrl">
+                          <option value="30">30 days prior</option>
+                          <option value="15">15 days prior</option>
+                          <option value="7">7 days prior</option>
+                          <option value="2">2 days prior</option>
+                        </select>
+                      </div>
+                      <div class="form-group" style="margin-top: 10px;">
+                        <label for="flow-bday-template-prior" data-i18n="pre_bday_template_label">Pre-Birthday Message Template</label>
+                        <textarea id="flow-bday-template-prior" class="input-ctrl" rows="2"></textarea>
+                        <span style="font-size: 11px; color: var(--text-muted);" data-i18n="template_hint">Use [Name] to auto-inject client name.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- D-Day Birthday Campaign -->
+                  <div class="smart-campaign-box" style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+                    <label class="flex-align" style="font-weight: 600; cursor: pointer; gap: 8px;">
+                      <input type="checkbox" id="flow-bday-dday-enable" onchange="toggleSmartTemplateDisplay('flow-bday-dday-container', this.checked)">
+                      <span data-i18n="send_dday_bday">Send on actual Birthday (D-Day)</span>
+                    </label>
+                    
+                    <div id="flow-bday-dday-container" style="margin-top: 12px; display: none;">
+                      <div class="form-group">
+                        <label for="flow-bday-template-dday" data-i18n="dday_bday_template_label">Birthday D-Day Message Template</label>
+                        <textarea id="flow-bday-template-dday" class="input-ctrl" rows="2"></textarea>
+                        <span style="font-size: 11px; color: var(--text-muted);" data-i18n="template_hint">Use [Name] to auto-inject client name.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" data-i18n="save_bday_btn">Save Birthday Campaign</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Workflow Row 2: Anniversary Campaigns -->
+            <div class="workflow-card" id="flow-anniv-card" style="margin-top: 16px;">
+              <div class="workflow-card-header" onclick="toggleWorkflowCard('flow-anniv-card')">
+                <div class="flex-align">
+                  <div class="flow-step-icon" style="color: var(--accent-cyan); border: 1px solid var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan-glow);"><i class="fas fa-gem"></i></div>
+                  <div>
+                    <div style="font-weight: 700; font-size: 15px;" data-i18n="anniv_campaigns_title">Anniversary Campaigns</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);" data-i18n="anniv_campaigns_desc">Manage automated greeting wishes for client anniversaries.</div>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                  <span class="badge badge-whatsapp" id="anniv-flow-badge-status" data-i18n="active">Active</span>
+                  <div class="collapse-icon"><i class="fas fa-chevron-down"></i></div>
+                </div>
+              </div>
+              <div class="workflow-card-body">
+                <form onsubmit="saveWorkflow(event, 'anniversary')">
+                  <div class="flex-between" style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                    <span style="font-size: 14px; font-weight: 600; color: var(--text-primary);" data-i18n="enable_anniv_label">Enable Anniversary Campaigns</span>
+                    <label class="switch">
+                      <input type="checkbox" id="flow-anniv-active" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="flow-anniv-channel" data-i18n="delivery_channel_label">Delivery Channel</label>
+                      <select id="flow-anniv-channel">
+                        <option value="WhatsApp Personal">WhatsApp Personal</option>
+                        <option value="WhatsApp Business">WhatsApp Business</option>
+                        <option value="SMS">Normal Carrier SMS</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Prior to Anniversary Campaign -->
+                  <div class="smart-campaign-box" style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+                    <label class="flex-align" style="font-weight: 600; cursor: pointer; gap: 8px;">
+                      <input type="checkbox" id="flow-anniv-prior-enable" onchange="toggleSmartTemplateDisplay('flow-anniv-prior-container', this.checked)">
+                      <span data-i18n="send_prior_anniv">Send Prior to Anniversary</span>
+                    </label>
+                    
+                    <div id="flow-anniv-prior-container" style="margin-top: 12px; display: none;">
+                      <div class="form-group">
+                        <label for="flow-anniv-prior-days" data-i18n="days_prior_label">Days Prior</label>
+                        <select id="flow-anniv-prior-days" class="input-ctrl">
+                          <option value="30">30 days prior</option>
+                          <option value="15">15 days prior</option>
+                          <option value="7">7 days prior</option>
+                          <option value="2">2 days prior</option>
+                        </select>
+                      </div>
+                      <div class="form-group" style="margin-top: 10px;">
+                        <label for="flow-anniv-template-prior" data-i18n="pre_anniv_template_label">Pre-Anniversary Message Template</label>
+                        <textarea id="flow-anniv-template-prior" class="input-ctrl" rows="2"></textarea>
+                        <span style="font-size: 11px; color: var(--text-muted);" data-i18n="template_hint">Use [Name] to auto-inject client name.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- D-Day Anniversary Campaign -->
+                  <div class="smart-campaign-box" style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+                    <label class="flex-align" style="font-weight: 600; cursor: pointer; gap: 8px;">
+                      <input type="checkbox" id="flow-anniv-dday-enable" onchange="toggleSmartTemplateDisplay('flow-anniv-dday-container', this.checked)">
+                      <span data-i18n="send_dday_anniv">Send on actual Anniversary (D-Day)</span>
+                    </label>
+                    
+                    <div id="flow-anniv-dday-container" style="margin-top: 12px; display: none;">
+                      <div class="form-group">
+                        <label for="flow-anniv-template-dday" data-i18n="dday_anniv_template_label">Anniversary D-Day Message Template</label>
+                        <textarea id="flow-anniv-template-dday" class="input-ctrl" rows="2"></textarea>
+                        <span style="font-size: 11px; color: var(--text-muted);" data-i18n="template_hint">Use [Name] to auto-inject client name.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" data-i18n="save_anniv_btn">Save Anniversary Campaign</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Workflow Row 3: Purchase Delayed Follow-ups -->
+            <div class="workflow-card" id="flow-purchase-card" style="margin-top: 16px;">
+              <div class="workflow-card-header" onclick="toggleWorkflowCard('flow-purchase-card')">
+                <div class="flex-align">
+                  <div class="flow-step-icon" style="color: var(--accent-cyan); border: 1px solid var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan-glow);"><i class="fas fa-shopping-bag"></i></div>
+                  <div>
+                    <div style="font-weight: 700; font-size: 15px;" data-i18n="purchase_followups_title">Purchase Delayed Follow-ups</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);" data-i18n="purchase_followups_desc">Schedule review triggers and followup messages automatically.</div>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                  <span class="badge badge-whatsapp-biz" id="purchase-flow-badge-status" data-i18n="active">Active</span>
+                  <div class="collapse-icon"><i class="fas fa-chevron-down"></i></div>
+                </div>
+              </div>
+              <div class="workflow-card-body">
+                <form onsubmit="saveWorkflow(event, 'purchase')">
+                  <div class="flex-between" style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                    <span style="font-size: 14px; font-weight: 600; color: var(--text-primary);" data-i18n="enable_purchase_label">Enable Delayed Follow-ups</span>
+                    <label class="switch">
+                      <input type="checkbox" id="flow-purchase-active" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="flow-purchase-channel" data-i18n="delivery_channel_label">Delivery Channel</label>
+                      <select id="flow-purchase-channel">
+                        <option value="WhatsApp Business">WhatsApp Business</option>
+                        <option value="WhatsApp Personal">WhatsApp Personal</option>
+                        <option value="SMS">Normal Carrier SMS</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="flow-purchase-template" data-i18n="followup_template_label">Follow-up Greeting Copy Message</label>
+                    <textarea id="flow-purchase-template" rows="3" required></textarea>
+                    <span style="font-size: 11px; color: var(--text-muted);" data-i18n="purchase_template_hint">Use [Name] for name and [Date] for purchase date.</span>
+                  </div>
+
+                  <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" data-i18n="save_purchase_btn">Save Purchase Workflow</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Calendar View -->
+      <div id="calendar-panel" class="tab-panel content-area hide">
+        <div class="glass-card">
+          <h3 class="outfit-font" style="margin-bottom: 6px;" data-i18n="calendar_panel_title">📅 Automation Broadcast Calendar</h3>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;" data-i18n="calendar_panel_desc">View which days have automatic campaigns scheduled for your clients. Click a client record in the Directory to modify dates.</p>
+          
+          <div id="calendar-view-container">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Visits Logs -->
+      <div id="visits-panel" class="tab-panel content-area hide">
+        <div class="glass-card">
+          <div class="flex-between" style="margin-bottom: 20px;">
+            <h3 class="outfit-font" data-i18n="visits_panel_title">📋 Customer Visit Logs & Immediate Thanks</h3>
+            <input type="text" id="visit-search" class="input-ctrl" placeholder="Search visit history..." style="max-width: 300px; padding: 8px 16px;" data-i18n-placeholder="search_visits_placeholder">
+          </div>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;" data-i18n="visits_panel_desc">When a client visits your store, find their record in the directory and click + Record Visit to trigger an instant personalized thank-you greeting.</p>
+          
+          <div id="visit-log-container">
+            <!-- Visits output via app.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Secret Admin dashboard -->
+      <div id="admin-panel" class="tab-panel content-area hide">
+        <div id="admin-settings-container">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+
+    </main>
+  </section>
+
+  <!-- ==================================================== -->
+  <!-- 3. MODALS & POP-UPS -->
+  <!-- ==================================================== -->
+  
+  <!-- Modal: Add / Edit Client -->
+  <div id="client-modal" class="modal-overlay hide">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="client-modal-title" class="outfit-font">Add New Client</h3>
+        <button class="modal-close" onclick="closeClientModal()">&times;</button>
+      </div>
+      <form id="client-form" onsubmit="saveClient(event)">
+        <input type="hidden" id="client-form-id">
+        
+        <div class="form-group">
+          <label for="client-name-input" data-i18n="client_name_label">Client Full Name *</label>
+          <input type="text" id="client-name-input" class="input-ctrl" placeholder="e.g. John Doe" required data-i18n-placeholder="client_name_placeholder">
+        </div>
+        
+        <div class="form-group">
+          <label for="client-phone-input" data-i18n="phone_number_label">Phone Number *</label>
+          <div style="display: flex; gap: 8px;">
+            <select id="client-phone-country" style="width: 120px;" onchange="validatePhoneInputRealtime(document.getElementById('client-phone-input').value, this.value, 'client-phone-err')">
+              <!-- Populated dynamically -->
+            </select>
+            <input type="tel" id="client-phone-input" class="input-ctrl" placeholder="9988776655" required oninput="validatePhoneInputRealtime(this.value, document.getElementById('client-phone-country').value, 'client-phone-err')" data-i18n-placeholder="phone_placeholder">
+          </div>
+          <div id="client-phone-err" style="color: var(--danger); font-size: 11px; margin-top: 4px; display: none;"></div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="client-birthday-input" data-i18n="col_birthday">Birthday (DD-MM-YYYY)</label>
+            <div style="display: flex; gap: 8px; position: relative;">
+              <input type="text" id="client-birthday-input" class="input-ctrl" placeholder="DD-MM-YYYY" oninput="formatDateTextInput(this)" onblur="syncTextDatePicker('client-birthday-input', 'client-birthday-picker')" data-i18n-placeholder="date_format_placeholder">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('client-birthday-picker').showPicker()" style="padding: 12px 16px;"><i class="fas fa-calendar-alt"></i></button>
+              <input type="date" id="client-birthday-picker" style="width:0; height:0; opacity:0; border:0; padding:0; position:absolute; z-index:-1; pointer-events:none;" onchange="syncDatePickerToText('client-birthday-input', this.value)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="client-anniversary-input" data-i18n="col_anniversary">Anniversary (DD-MM-YYYY)</label>
+            <div style="display: flex; gap: 8px; position: relative;">
+              <input type="text" id="client-anniversary-input" class="input-ctrl" placeholder="DD-MM-YYYY" oninput="formatDateTextInput(this)" onblur="syncTextDatePicker('client-anniversary-input', 'client-anniversary-picker')" data-i18n-placeholder="date_format_placeholder">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('client-anniversary-picker').showPicker()" style="padding: 12px 16px;"><i class="fas fa-calendar-alt"></i></button>
+              <input type="date" id="client-anniversary-picker" style="width:0; height:0; opacity:0; border:0; padding:0; position:absolute; z-index:-1; pointer-events:none;" onchange="syncDatePickerToText('client-anniversary-input', this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="client-purchase-input" data-i18n="col_purchase">Date of Purchase (DD-MM-YYYY)</label>
+            <div style="display: flex; gap: 8px; position: relative;">
+              <input type="text" id="client-purchase-input" class="input-ctrl" placeholder="DD-MM-YYYY" oninput="formatDateTextInput(this)" onblur="syncTextDatePicker('client-purchase-input', 'client-purchase-picker')" data-i18n-placeholder="date_format_placeholder">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('client-purchase-picker').showPicker()" style="padding: 12px 16px;"><i class="fas fa-calendar-alt"></i></button>
+              <input type="date" id="client-purchase-picker" style="width:0; height:0; opacity:0; border:0; padding:0; position:absolute; z-index:-1; pointer-events:none;" onchange="syncDatePickerToText('client-purchase-input', this.value)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="client-frequency-select" data-i18n="col_frequency">Follow-up Frequency</label>
+            <select id="client-frequency-select">
+              <option value="0" data-i18n="opt_immediate">Immediate follow-up</option>
+              <option value="15" data-i18n="opt_15d">15 days after purchase</option>
+              <option value="30" data-i18n="opt_30d">30 days after purchase</option>
+              <option value="90" data-i18n="opt_90d">90 days after purchase</option>
+              <option value="180" data-i18n="opt_180d">180 days after purchase</option>
+              <option value="365" data-i18n="opt_1y">1 year after purchase</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="client-address-input" data-i18n="col_address">Client Address</label>
+          <textarea id="client-address-input" rows="2" placeholder="Street, City, Zip" data-i18n-placeholder="address_placeholder"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="client-remarks-input" data-i18n="col_remarks">Remarks (Optional)</label>
+          <textarea id="client-remarks-input" rows="2" placeholder="e.g. VIP client, prefers dark chocolate" data-i18n-placeholder="remarks_placeholder"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;" data-i18n="save_client_btn">Save Client Record</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Record Visit & Edit Thank You -->
+  <div id="visit-modal" class="modal-overlay hide">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="outfit-font" data-i18n="visit_modal_title">Record Customer Visit</h3>
+        <button class="modal-close" onclick="closeVisitModal()">&times;</button>
+      </div>
+      <form onsubmit="logCustomerVisit(event)">
+        <input type="hidden" id="visit-client-id">
+        
+        <div style="background-color: rgba(255,255,255,0.02); padding: 12px; border-radius: 12px; margin-bottom: 20px;">
+          <div style="font-size: 12px; color: var(--text-muted);" data-i18n="record_visit_for">RECORD VISIT FOR:</div>
+          <div id="visit-client-name" style="font-weight: 700; font-size: 16px; margin-top: 2px;">Name</div>
+          <div id="visit-client-phone" style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">Phone</div>
+        </div>
+
+        <div class="form-group">
+          <label for="visit-msg-textarea" data-i18n="personalize_greeting_label">Personalize Instant Greeting Message</label>
+          <textarea id="visit-msg-textarea" rows="4" style="font-size: 13px; line-height: 1.4;" required></textarea>
+          <span style="font-size: 11px; color: var(--text-muted);" data-i18n="visit_template_hint">* Editable every time. Use [Name] to auto-personalize client names.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="visit-channel-select" data-i18n="send_via_channel_label">Send Via Channel</label>
+          <select id="visit-channel-select">
+            <option value="WhatsApp Business">Official WhatsApp Business API</option>
+            <option value="WhatsApp Personal">Standard WhatsApp Application</option>
+            <option value="SMS">Normal Carrier SMS</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;" data-i18n="log_visit_btn">Log Visit & Dispatch Message</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Bulk Broadcast Campaign -->
+  <div id="broadcast-modal" class="modal-overlay hide">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="outfit-font" data-i18n="new_broadcast_title">New Bulk Broadcast</h3>
+        <button class="modal-close" onclick="closeBroadcastModal()">&times;</button>
+      </div>
+      <form onsubmit="sendBroadcast(event)">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;" data-i18n="broadcast_desc">This drafts a simulated bulk broadcast campaign and sends it immediately to all clients in the directory.</p>
+        
+        <div class="form-group">
+          <label for="broadcast-msg-textarea" data-i18n="broadcast_draft_label">Broadcast Draft Message</label>
+          <textarea id="broadcast-msg-textarea" rows="5" placeholder="Hi [Name]! Check out our new arrivals..." required data-i18n-placeholder="broadcast_placeholder"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="broadcast-channel-select" data-i18n="broadcasting_pipeline_label">Broadcasting Pipeline</label>
+          <select id="broadcast-channel-select">
+            <option value="WhatsApp Business">WhatsApp Business Broadcast (Bulk API)</option>
+            <option value="WhatsApp Personal">WhatsApp App Message Generator</option>
+            <option value="SMS Gateway">Carrier SMS Gateway</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;" data-i18n="send_broadcast_btn">Send Broadcast To All Clients</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Calendar Day Details -->
+  <div id="calendar-day-modal" class="modal-overlay hide">
+    <div class="modal-content" style="max-width: 450px;">
+      <div class="modal-header">
+        <h3 id="calendar-day-title" class="outfit-font">Day Schedules</h3>
+        <button class="modal-close" onclick="closeCalendarDayModal()">&times;</button>
+      </div>
+      
+      <div id="calendar-day-events-list" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; max-height: 250px; overflow-y: auto; padding-right: 4px;">
+        <!-- Populated via JS -->
+      </div>
+      
+      <div style="display: flex; gap: 12px;">
+        <button class="btn btn-secondary" onclick="closeCalendarDayModal()" style="flex: 1; justify-content: center;" data-i18n="close_btn">Close</button>
+        <button class="btn btn-primary" id="calendar-add-client-btn" style="flex: 1.5; justify-content: center;"><i class="fas fa-plus"></i> <span data-i18n="add_client_here_btn">Add Client here</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Expiry Alerts Warnings -->
+  <div id="expiry-alert-modal" class="modal-overlay hide" style="z-index: 9999;">
+    <div class="modal-content" style="max-width: 420px; border-color: var(--accent-gold);">
+      <div class="modal-header">
+        <h3 class="outfit-font" style="color: var(--accent-gold);"><i class="fas fa-exclamation-triangle"></i> Zeva Subscription Status</h3>
+        <button class="modal-close" onclick="document.getElementById('expiry-alert-modal').classList.add('hide')">&times;</button>
+      </div>
+      <div style="padding: 10px 0; text-align: center;">
+        <div style="font-size: 40px; margin-bottom: 12px;">⚠️</div>
+        <h4 id="expiry-alert-title" class="outfit-font" style="font-size: 18px; margin-bottom: 8px;">Subscription Warning</h4>
+        <p id="expiry-alert-body" style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;">Your trial period is reaching expiration soon.</p>
+        
+        <div style="display: flex; gap: 12px;">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('expiry-alert-modal').classList.add('hide')" style="flex: 1; justify-content: center;">Continue Testing</button>
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('expiry-alert-modal').classList.add('hide'); showLockedScreen('Trial Upgrade', 'Complete payment to enjoy uninterrupted campaign deliveries.', false);" style="flex: 1.5; justify-content: center;">Upgrade Now <i class="fas fa-lock"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Custom messages from Ritu (Owner) -->
+  <div id="owner-message-modal" class="modal-overlay hide" style="z-index: 9999;">
+    <div class="modal-content" style="max-width: 420px; border-color: var(--accent-purple);">
+      <div class="modal-header">
+        <h3 class="outfit-font" style="color: var(--accent-purple);"><i class="fas fa-envelope-open-text"></i> Message from Administrator</h3>
+        <button class="modal-close" onclick="document.getElementById('owner-message-modal').classList.add('hide')">&times;</button>
+      </div>
+      <div style="padding: 10px 0; text-align: center;">
+        <div style="font-size: 40px; margin-bottom: 12px; color: var(--accent-purple);"><i class="fas fa-comment-dots"></i></div>
+        <h4 class="outfit-font" style="font-size: 18px; margin-bottom: 8px;">Owner Notification</h4>
+        <p id="owner-message-body" style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px; background: rgba(255,255,255,0.02); padding: 12px; border-radius: 8px; border-left: 3px solid var(--accent-purple); text-align: left; white-space: pre-wrap;"></p>
+        
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('owner-message-modal').classList.add('hide')" style="width: 100%; justify-content: center;">Acknowledge Message</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings & User Profile -->
+  <div id="settings-modal" class="modal-overlay hide">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 class="outfit-font" data-i18n="settings"><i class="fas fa-cog"></i> Settings</h3>
+        <button class="modal-close" onclick="closeSettingsModal()">&times;</button>
+      </div>
+      
+      <!-- Theme Selection -->
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label for="settings-theme-select" data-i18n="change_theme_label">Change Theme</label>
+        <select id="settings-theme-select" class="input-ctrl" onchange="changeTheme(this.value)">
+          <option value="dark" data-i18n="opt_theme_dark">Default Dark Glow</option>
+          <option value="light" data-i18n="opt_theme_light">Sleek Light Mode</option>
+          <option value="obsidian" data-i18n="opt_theme_obsidian">Midnight Obsidian</option>
+        </select>
+      </div>
+
+      <!-- Language Selection -->
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label for="settings-lang-select" data-i18n="choose_lang_label">Choose Language</label>
+        <select id="settings-lang-select" class="input-ctrl" onchange="applyTranslations(this.value)">
+          <option value="en">English (US)</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="gu">Gujarati (ગુજરાતી)</option>
+          <option value="es">Spanish (Español)</option>
+          <option value="fr">French (Français)</option>
+          <option value="ar">Arabic (العربية)</option>
+          <option value="de">German (Deutsch)</option>
+        </select>
+      </div>
+
+      <!-- User Business Profile Sub-panel -->
+      <div style="border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 16px;">
+        <h4 class="outfit-font" style="margin-bottom: 12px; color: var(--accent-purple);" data-i18n="user_profile_title">👤 User Business Profile Details</h4>
+        
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label for="profile-biz-name" data-i18n="biz_name_label">Business / Store Name</label>
+          <input type="text" id="profile-biz-name" class="input-ctrl" placeholder="e.g. Ritu Boutique" data-i18n-placeholder="biz_name_placeholder">
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label for="profile-industry" data-i18n="industry_label">Industry Type</label>
+          <select id="profile-industry" class="input-ctrl">
+            <option value="retail" data-i18n="opt_retail">Retail Store</option>
+            <option value="fashion" data-i18n="opt_fashion">Fashion & Lifestyle</option>
+            <option value="salon" data-i18n="opt_salon">Salon & Spa</option>
+            <option value="fitness" data-i18n="opt_fitness">Fitness & Gym</option>
+            <option value="agency" data-i18n="opt_agency">Creative Agency</option>
+          </select>
+        </div>
+
+        <div class="form-row" style="margin-bottom: 10px;">
+          <div class="form-group">
+            <label for="profile-logo-url" data-i18n="logo_url_label">Brand Logo URL</label>
+            <input type="text" id="profile-logo-url" class="input-ctrl" placeholder="https://..." data-i18n-placeholder="logo_url_placeholder">
+          </div>
+          <div class="form-group">
+            <label for="profile-dispatch-time" data-i18n="dispatch_time_label">Default Dispatch Time</label>
+            <select id="profile-dispatch-time" class="input-ctrl">
+              <option value="09:00">09:00 AM</option>
+              <option value="12:00">12:00 PM</option>
+              <option value="18:00">06:00 PM</option>
+            </select>
+            <span style="font-size: 10px; color: var(--text-muted); display: block; margin-top: 4px;" data-i18n="dispatch_time_desc_hint">* Dispatch Time: The hour when automated campaign runs are executed daily.</span>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label class="flex-align" style="cursor: pointer; gap: 8px;">
+            <input type="checkbox" id="profile-enable-2fa">
+            <span data-i18n="enable_2fa_label">Enable simulated Two-Factor Verification</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()" style="flex: 1; justify-content: center;" data-i18n="close_btn">Back</button>
+        <button class="btn btn-primary" onclick="saveUserProfileDetails(); closeSettingsModal()" style="flex: 1.5; justify-content: center;" data-i18n="save_close_btn">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load Configurations & SPA Logic Scripts -->
+  <script src="admin_config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
